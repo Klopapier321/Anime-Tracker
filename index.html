@@ -4,66 +4,102 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Anime Tracker</title>
-<meta name="claude:search" content="Mobile Web-App zum Verfolgen angeschauter Anime-Serien mit Episodenfortschritt, Vorschaubildern und Terminen kommender Folgen. Daten automatisch von AniList.">
+<meta name="claude:search" content="Mobile Web-App zum Verfolgen angeschauter Anime-Serien: ein Dashboard fasst jede Serie mit allen Staffeln zusammen, zeigt die aktuelle Staffel und Folge, neue Folgen, Sendetermine und angekündigte Staffeln mit Vorschaubildern. Daten automatisch von AniList.">
 <meta name="theme-color" content="#16131f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
-:root{--bg:#16131f;--card:#211d2e;--line:#2f2a40;--ink:#f1eef8;--mute:#9d97b0;--acc:#ff5d8f;--ok:#58d6a6;--soft:#2a2540}
+:root{--bg:#16131f;--card:#211d2e;--line:#2f2a40;--ink:#f1eef8;--mute:#9d97b0;--acc:#ff5d8f;--acc2:#7c5cff;--ok:#58d6a6;--soft:#2a2540;--sun:#ffc861}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
 button,input{font:inherit;color:inherit}
-button{cursor:pointer;border:0;background:none}
+button{cursor:pointer;border:0;background:none;padding:0}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 header{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(env(safe-area-inset-top) + 12px) 16px 0}
-.top{display:flex;align-items:center;gap:8px}
+.top{display:flex;align-items:center;gap:8px;max-width:960px;margin:0 auto}
 h1{font-size:24px;margin:0;flex:1;letter-spacing:-.01em}
 .ib{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:var(--mute)}
 .ib:active{background:var(--soft)}
 .ib svg{width:22px;height:22px}
 .spin svg{animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
-#sync{font-size:13px;color:var(--mute);margin:2px 0 8px}
-nav{display:flex;gap:4px;border-bottom:1px solid var(--line)}
+#sync{font-size:13px;color:var(--mute);margin:0 auto 8px;max-width:960px}
+nav{display:flex;gap:4px;border-bottom:1px solid var(--line);max-width:960px;margin:0 auto}
 nav button{flex:1;padding:12px 4px;color:var(--mute);font-weight:600;font-size:15px;border-bottom:2px solid transparent}
 nav button[aria-selected=true]{color:var(--ink);border-color:var(--acc)}
 nav .n{font-size:12px;background:var(--acc);color:#fff;border-radius:9px;padding:0 6px;margin-left:4px}
-main{padding:12px 16px calc(env(safe-area-inset-bottom) + 100px);max-width:720px;margin:0 auto}
-.card{display:flex;gap:12px;background:var(--card);border-radius:14px;padding:10px;margin-bottom:10px;align-items:stretch}
-.th{width:60px;height:86px;border-radius:8px;object-fit:cover;flex:none;background:var(--soft)}
+main{padding:14px 16px calc(env(safe-area-inset-bottom) + 100px);max-width:960px;margin:0 auto}
+
+/* Kennzahlen */
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:6px}
+@media(min-width:640px){.stats{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.tile{background:var(--card);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:2px;text-align:left}
+.tile .v{font-size:28px;font-weight:750;line-height:1.1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.tile .v.s{font-size:19px;line-height:1.25}
+.tile .k{font-size:13px;color:var(--mute)}
+.tile .x{font-size:12.5px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tile.hot{background:linear-gradient(135deg,#ff5d8f,#c2417a);color:#fff}.tile.hot .k{color:#ffe3ec}
+
+h2.sec{font-size:17px;margin:22px 0 10px;display:flex;align-items:center;gap:8px}
+h2.sec .c{font-size:13px;color:var(--mute);font-weight:600}
+h2.sec::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--dot,var(--mute))}
+.grid{display:grid;gap:10px}
+@media(min-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Serienkarte */
+.card{display:flex;gap:12px;background:var(--card);border-radius:16px;padding:10px;align-items:flex-start}
+.th{width:72px;height:104px;border-radius:10px;object-fit:cover;flex:none;background:var(--soft);display:block}
 .bd{flex:1;display:flex;flex-direction:column;gap:3px}
-.tt{font-weight:650;font-size:15.5px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-align:left;padding:0}
+.tt{font-weight:650;font-size:15.5px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-align:left}
 .meta{font-size:13.5px;color:var(--mute)}
-.new{color:var(--acc);font-weight:600}
-.bar{height:4px;border-radius:2px;background:var(--soft);position:relative;overflow:hidden;margin-top:auto}
-.bar i,.bar b{position:absolute;inset:0 auto 0 0;border-radius:2px}
-.bar b{background:#5a4f78}.bar i{background:var(--acc)}
-.pl{flex:none;align-self:center;width:52px;height:52px;border-radius:50%;background:var(--soft);color:var(--ink);font-size:13px;font-weight:700;display:grid;place-items:center;line-height:1}
+.meta b{color:var(--ink);font-weight:600}
+.new{color:var(--acc);font-weight:650;font-size:13.5px}
+.wait{color:var(--sun);font-size:13.5px;font-weight:600}
+.pl{flex:none;align-self:center;width:52px;height:52px;border-radius:50%;background:var(--soft);font-size:13px;font-weight:700;display:grid;place-items:center}
 .pl.hot{background:var(--acc);color:#fff}
 .pl:active{transform:scale(.94)}
+.mini{align-self:flex-start;margin-top:4px;font-size:13px;font-weight:650;color:var(--ok);padding:6px 10px;border-radius:9px;background:#58d6a61a;min-height:32px}
+
+/* Staffel-Leiste */
+.trk{display:flex;gap:3px;margin-top:6px}
+.sg{height:8px;border-radius:4px;background:var(--soft);position:relative;overflow:hidden;min-width:10px}
+.sg b,.sg i{position:absolute;inset:0 auto 0 0}
+.sg b{background:#5d4f86}.sg i{background:var(--acc)}
+.sg.pl2{background:none;border:1.5px dashed #6c6488}
+.sg.cu{box-shadow:0 0 0 1.5px var(--ink)}
+.tl{display:flex;gap:3px;font-size:11px;color:var(--mute);font-variant-numeric:tabular-nums}
+.tl span{min-width:10px;overflow:hidden;white-space:nowrap}
+.tl .on{color:var(--ink);font-weight:700}
+
 .empty{text-align:center;color:var(--mute);padding:48px 16px}
 .empty b{display:block;color:var(--ink);font-size:18px;margin-bottom:6px}
-.day{font-size:13px;font-weight:700;color:var(--mute);margin:18px 0 8px}
+.day{font-size:13px;font-weight:700;color:var(--mute);margin:18px 0 6px}
 .day:first-child{margin-top:4px}
-.row{display:flex;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
-.row .th{width:40px;height:56px}
+.row{display:flex;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);width:100%;text-align:left}
+.row .th{width:40px;height:56px;border-radius:7px}
 .tm{font-variant-numeric:tabular-nums;font-weight:650;width:48px;flex:none}
+.chip{font-size:12px;font-weight:650;padding:2px 8px;border-radius:8px;background:var(--soft);color:var(--mute);flex:none;white-space:nowrap}
+.chip.a{background:#ff5d8f22;color:var(--acc)}.chip.g{background:#58d6a61f;color:var(--ok)}.chip.y{background:#ffc86124;color:var(--sun)}
 .fab{position:fixed;right:20px;bottom:calc(env(safe-area-inset-bottom) + 20px);width:60px;height:60px;border-radius:18px;background:var(--acc);color:#fff;display:grid;place-items:center;box-shadow:0 6px 20px #0008;z-index:6}
 .fab svg{width:28px;height:28px}
+
 dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:100%;max-width:720px;max-height:100%;height:100%;margin:0 auto}
 dialog::backdrop{background:#000a}
-dialog.sheet{height:auto;max-height:90%;overflow:auto;top:auto;bottom:0;margin-bottom:0;margin-top:auto;border-radius:20px 20px 0 0;padding:20px 16px calc(env(safe-area-inset-bottom) + 20px);background:var(--card)}
+dialog.sheet{height:auto;max-height:92%;overflow:auto;top:auto;bottom:0;margin-bottom:0;border-radius:20px 20px 0 0;padding:20px 16px calc(env(safe-area-inset-bottom) + 20px);background:var(--card)}
 .dh{display:flex;align-items:center;gap:6px;padding:calc(env(safe-area-inset-top) + 8px) 8px 8px}
 .dh input{flex:1;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-size:16px;outline:none}
 .dh input:focus{border-color:var(--acc)}
 #res{padding:0 16px 24px}
-#res .row{width:100%;text-align:left}
-#res .row .meta{display:block}
+#res .meta{display:block}
 .added{color:var(--ok);font-size:13px;font-weight:600;flex:none}
-.sd{display:flex;gap:14px;margin-bottom:16px}
+.sd{display:flex;gap:14px;margin-bottom:6px}
 .sd .th{width:80px;height:114px}
-.sd h2{font-size:19px;margin:0 0 4px;line-height:1.25}
-.step{display:flex;align-items:center;gap:10px;margin:8px 0 16px}
+.sd h3{font-size:19px;margin:0 0 4px;line-height:1.25}
+.ss .row{padding:8px 6px;border-radius:12px;border:0;margin-bottom:2px}
+.ss .row.on{background:var(--soft)}
+.ss .row .bd{gap:1px}
+.ss .nm{display:flex;gap:8px;align-items:center;font-weight:650;font-size:15px}
+.step{display:flex;align-items:center;gap:10px;margin:8px 0 16px;flex-wrap:wrap}
 .step button{width:52px;height:52px;border-radius:14px;background:var(--soft);font-size:24px;font-weight:600}
 .step input{width:80px;height:52px;text-align:center;font-size:22px;font-weight:700;border-radius:14px;border:1px solid var(--line);background:var(--bg)}
 .seg{display:flex;background:var(--bg);border-radius:12px;padding:4px;margin-bottom:16px}
@@ -76,7 +112,7 @@ label.sw{display:flex;align-items:center;gap:12px;min-height:48px}
 label.sw span{flex:1}
 .lab{font-size:13px;color:var(--mute);margin:16px 0 6px}
 textarea{width:100%;height:90px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px;font:13px/1.4 ui-monospace,monospace}
-.toast{position:fixed;left:16px;right:16px;margin:0 auto;width:fit-content;bottom:calc(env(safe-area-inset-bottom) + 96px);background:#fff;color:#16131f;padding:10px 16px;border-radius:12px;font-weight:600;font-size:14px;z-index:20;box-shadow:0 6px 20px #0006;display:flex;gap:14px;align-items:center;max-width:calc(100% - 32px)}
+.toast{position:fixed;left:16px;right:16px;margin:0 auto;width:fit-content;bottom:calc(env(safe-area-inset-bottom) + 96px);background:#fff;color:#16131f;padding:10px 16px;border-radius:12px;font-weight:600;font-size:14px;z-index:20;box-shadow:0 6px 20px #0006;display:flex;gap:14px;align-items:center}
 .toast button{color:var(--acc);font-weight:700;white-space:nowrap;min-height:32px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -90,7 +126,7 @@ textarea{width:100%;height:90px;background:var(--bg);color:var(--ink);border:1px
   </div>
   <div id="sync">Noch nicht aktualisiert</div>
   <nav role="tablist">
-    <button role="tab" data-t="watch" aria-selected="true">Am Schauen</button>
+    <button role="tab" data-t="dash" aria-selected="true">Übersicht</button>
     <button role="tab" data-t="cal" aria-selected="false">Termine</button>
     <button role="tab" data-t="done" aria-selected="false">Fertig</button>
   </nav>
@@ -109,7 +145,7 @@ textarea{width:100%;height:90px;background:var(--bg);color:var(--ink);border:1px
 <dialog id="dEdit" class="sheet"></dialog>
 
 <dialog id="dSet" class="sheet">
-  <h2 style="margin:0 0 8px;font-size:19px">Einstellungen</h2>
+  <h3 style="margin:0 0 8px;font-size:19px">Einstellungen</h3>
   <label class="sw"><span>Benachrichtigung bei neuer Folge</span><input type="checkbox" id="cNot" style="width:22px;height:22px"></label>
   <div class="meta" id="notInfo"></div>
   <div class="lab">Sicherung – kopieren und z. B. in einer Notiz aufbewahren, oder hier einfügen zum Wiederherstellen</div>
@@ -118,101 +154,170 @@ textarea{width:100%;height:90px;background:var(--bg);color:var(--ink);border:1px
     <button class="btn" id="bCopy">Kopieren</button>
     <button class="btn" id="bImp">Einfügen &amp; laden</button>
   </div>
-  <div class="meta" style="margin-top:14px">Daten: AniList.co · Zeiten in deiner Ortszeit</div>
+  <div class="meta" style="margin-top:14px">Daten: AniList.co · Staffeln = TV-, Kurz- und Web-Serien einer Reihe; Filme und Specials werden nicht mitgezählt · Zeiten in deiner Ortszeit</div>
   <div class="acts" style="margin-top:14px"><button class="btn p" data-close>Fertig</button></div>
 </dialog>
 
 <script>
 {
 const API = 'https://graphql.anilist.co';
-const KEY = 'animetracker.v1';
-const FIELDS = `id siteUrl episodes status format season seasonYear
+const KEY = 'animetracker.v2', OLD = 'animetracker.v1';
+const SEASON_FMT = new Set(['TV', 'TV_SHORT', 'ONA']);
+const FIELDS = `id siteUrl episodes status format seasonYear
   title{romaji english} coverImage{medium large}
   startDate{year month day}
   nextAiringEpisode{episode airingAt}
-  airingSchedule(notYetAired:true,perPage:6){nodes{episode airingAt}}`;
+  airingSchedule(notYetAired:true,perPage:6){nodes{episode airingAt}}
+  relations{edges{relationType node{id type}}}`;
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 let S = load();
-let tab = 'watch';
+let tab = 'dash';
 
+// ---------- Speicher ----------
+// S.media: Daten je AniList-Eintrag (eine Staffel, ein Film …)
+// S.frs:   deine Serien; jede fasst alle Staffeln zusammen (ids), mit aktueller Staffel (cur) und Folge (ep)
 function load(){
-  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && Array.isArray(s.items)) return s; } catch(e){}
-  return {items:[], lastSync:0, notify:false};
+  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && Array.isArray(s.frs)) return s; } catch(e){}
+  const s = {frs:[], media:{}, lastSync:0, notify:false};
+  try { // Übernahme aus der ersten Version (einzelne Staffeln)
+    const o = JSON.parse(localStorage.getItem(OLD));
+    if (o && Array.isArray(o.items)) {
+      s.notify = !!o.notify;
+      for (const i of o.items) {
+        s.media[i.id] = {id:i.id, t:i.title, cover:i.cover, url:i.url, eps:i.episodes, st:i.status, fmt:i.format || 'TV', sd:i.start || {}, aired:i.aired || 0, sched:i.schedule || [], rel:[]};
+        s.frs.push({key:i.id, ids:[i.id], cur:i.id, ep:i.progress || 0, list:i.list || 'watch', doneAt:i.doneAt, added:i.added});
+      }
+    }
+  } catch(e){}
+  return s;
 }
 function save(){
   try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){}
-  // Kopie für den Service Worker (Hintergrund-Prüfung)
   if ('caches' in window) caches.open('at-state').then(c => c.put('state.json', new Response(JSON.stringify({
-    notify:S.notify, items:S.items.filter(i => i.list==='watch').map(i => ({id:i.id, title:i.title, lastAired:i.lastAired||0, progress:i.progress}))
+    notify:S.notify, items:S.frs.filter(f => f.list === 'watch').map(f => ({key:f.key, title:view(f).title, ids:f.ids, lastAired:f.lastAired || 0}))
   })))).catch(()=>{});
 }
 
-async function gql(query, variables){
+// ---------- AniList ----------
+async function gql(query, variables, tries = 2){
   const r = await fetch(API, {method:'POST', headers:{'Content-Type':'application/json','Accept':'application/json'}, body:JSON.stringify({query, variables})});
+  if (r.status === 429 && tries) { await sleep(Math.min(+(r.headers.get('Retry-After') || 5), 30) * 1000); return gql(query, variables, tries - 1); }
   if (!r.ok) throw new Error('HTTP ' + r.status);
   const j = await r.json();
   if (j.errors) throw new Error(j.errors[0].message);
   return j.data;
 }
-
 const titleOf = m => m.title.english || m.title.romaji;
-function aired(m){
+function airedOf(m){
   if (m.nextAiringEpisode) return m.nextAiringEpisode.episode - 1;
-  if (m.status === 'FINISHED') return m.episodes || 0;
   if (m.status === 'NOT_YET_RELEASED') return 0;
   return m.episodes || 0;
 }
-function apply(item, m){
-  Object.assign(item, {
-    title: titleOf(m), cover: m.coverImage.medium || m.coverImage.large, url: m.siteUrl,
-    episodes: m.episodes, status: m.status, format: m.format,
-    start: m.startDate, aired: aired(m),
-    schedule: (m.airingSchedule?.nodes || []).map(n => ({ep:n.episode, at:n.airingAt}))
-  });
-  if (m.nextAiringEpisode && !item.schedule.some(s => s.ep === m.nextAiringEpisode.episode))
-    item.schedule.unshift({ep:m.nextAiringEpisode.episode, at:m.nextAiringEpisode.airingAt});
-  return item;
+function slim(m){
+  const sched = (m.airingSchedule?.nodes || []).map(n => ({ep:n.episode, at:n.airingAt}));
+  if (m.nextAiringEpisode && !sched.some(s => s.ep === m.nextAiringEpisode.episode)) sched.unshift({ep:m.nextAiringEpisode.episode, at:m.nextAiringEpisode.airingAt});
+  return {id:m.id, t:titleOf(m), ro:m.title.romaji, cover:m.coverImage.medium || m.coverImage.large, url:m.siteUrl,
+    eps:m.episodes, st:m.status, fmt:m.format, sd:m.startDate || {}, aired:airedOf(m), sched,
+    rel:(m.relations?.edges || []).filter(e => (e.relationType === 'SEQUEL' || e.relationType === 'PREQUEL') && e.node.type === 'ANIME').map(e => e.node.id)};
+}
+// Lädt Einträge und folgt Vorgängern/Nachfolgern, bis die ganze Reihe bekannt ist
+async function resolve(seeds){
+  const seen = new Set(), q = [...seeds];
+  while (q.length && seen.size < 200) {
+    const batch = [];
+    while (q.length && batch.length < 50) { const id = q.shift(); if (!seen.has(id)) { seen.add(id); batch.push(id); } }
+    if (!batch.length) break;
+    const d = await gql(`query($ids:[Int]){Page(perPage:50){media(id_in:$ids,type:ANIME){${FIELDS}}}}`, {ids:batch});
+    for (const m of d.Page.media) { S.media[m.id] = slim(m); for (const r of S.media[m.id].rel) if (!seen.has(r)) q.push(r); }
+  }
+}
+function component(start){
+  const seen = new Set([start]), q = [start];
+  while (q.length && seen.size < 60) { const m = S.media[q.shift()]; for (const r of m?.rel || []) if (!seen.has(r) && S.media[r]) { seen.add(r); q.push(r); } }
+  return [...seen];
+}
+const sdKey = m => { const d = m.sd || {}; return d.year ? d.year*10000 + (d.month || 13)*100 + (d.day || 32) : 99999999; };
+// Staffeln einer Serie bestimmen, gleiche Serien zusammenführen
+function rebuild(){
+  for (const f of S.frs) {
+    f.ids = component(f.cur).filter(id => S.media[id] && (SEASON_FMT.has(S.media[id].fmt) || id === f.cur))
+      .sort((a,b) => sdKey(S.media[a]) - sdKey(S.media[b]) || a - b);
+  }
+  const owner = new Map(), out = [];
+  for (const f of S.frs) {
+    const o = f.ids.map(i => owner.get(i)).find(Boolean);
+    if (!o) { out.push(f); f.ids.forEach(i => owner.set(i, f)); continue; }
+    const pf = f.ids.indexOf(f.cur), po = o.ids.indexOf(o.cur);
+    if (pf > po || (pf === po && f.ep > o.ep)) { o.cur = f.cur; o.ep = f.ep; }
+    if (f.list === 'watch') o.list = 'watch';
+  }
+  S.frs = out;
+  const keep = new Set(S.frs.flatMap(f => component(f.cur)));
+  for (const id in S.media) if (!keep.has(+id)) delete S.media[id];
 }
 
+// ---------- Auswertung einer Serie ----------
+const lenOf = s => s.eps || s.aired || 0;
+function view(f){
+  const ss = f.ids.map(i => S.media[i]).filter(Boolean);
+  let ci = ss.findIndex(s => s.id === f.cur); if (ci < 0) ci = 0;
+  const cur = ss[ci] || {};
+  let watched = f.ep || 0; for (let i = 0; i < ci; i++) watched += lenOf(ss[i]);
+  let open = 0; ss.forEach((s, i) => { if (i > ci) open += s.aired; else if (i === ci) open += Math.max(0, s.aired - (f.ep || 0)); });
+  const now = Date.now() / 1000;
+  let next = null;
+  ss.forEach((s, i) => { if (i < ci) return; for (const e of s.sched || []) if (e.at > now && (!next || e.at < next.at)) next = {...e, s, n:i + 1}; });
+  const planned = ss.map((s, i) => ({s, n:i + 1})).filter(x => x.s.st === 'NOT_YET_RELEASED' && x.n - 1 >= ci);
+  const airing = ss.some((s, i) => i >= ci && s.st === 'RELEASING');
+  const state = open > 0 ? 'new' : airing ? 'airing' : planned.length ? 'waiting' : 'complete';
+  const totalAired = ss.reduce((a, s) => a + s.aired, 0);
+  const released = ss.filter(s => s.aired > 0).length;
+  return {ss, ci, cur, watched, open, next, planned, state, totalAired, released, title:(ss[0] || cur).t || 'Wird geladen …'};
+}
+
+// ---------- Aktualisierung ----------
 let busy = false;
 async function refresh(manual){
-  if (busy || !S.items.length) { if (manual && !S.items.length) toast('Noch keine Serien eingetragen'); return; }
+  if (busy || !S.frs.length) { if (manual && !S.frs.length) toast('Noch keine Serien eingetragen'); return; }
   if (!navigator.onLine) { if (manual) toast('Keine Internetverbindung'); return; }
   busy = true; $('#bRef').classList.add('spin');
   try {
-    const ids = S.items.map(i => i.id);
-    for (let k = 0; k < ids.length; k += 50) {
-      const d = await gql(`query($ids:[Int]){Page(perPage:50){media(id_in:$ids,type:ANIME){${FIELDS}}}}`, {ids: ids.slice(k, k+50)});
-      for (const m of d.Page.media) {
-        const it = S.items.find(i => i.id === m.id); if (!it) continue;
-        const before = it.lastAired ?? aired(m);
-        apply(it, m);
-        if (it.list === 'watch' && it.aired > before) notifyNew(it);
-        it.lastAired = it.aired;
+    await resolve([...new Set(S.frs.flatMap(f => component(f.cur)))]);
+    rebuild();
+    for (const f of S.frs) {
+      const v = view(f);
+      if (f.list === 'done' && v.released > (f.doneN ?? v.released)) { // neue Staffel einer abgeschlossenen Serie
+        const ns = v.ss.find((s, i) => i >= f.doneN && s.aired > 0);
+        if (ns) { f.list = 'watch'; f.cur = ns.id; f.ep = 0; notify(view(f).title, `Neue Staffel ist da: ${ns.t}`, f.key + '-s' + ns.id); }
+      } else if (f.list === 'watch' && f.lastAired != null && v.totalAired > f.lastAired) {
+        const ls = [...v.ss].reverse().find(s => s.aired > 0);
+        notify(v.title, `Staffel ${v.ss.indexOf(ls) + 1}, Folge ${ls.aired} ist erschienen` + (v.open > 1 ? ` · ${v.open} offen` : ''), f.key + '-' + v.totalAired);
       }
+      f.lastAired = view(f).totalAired;
+      if (f.list === 'done' && f.doneN == null) f.doneN = view(f).released;
     }
-    S.lastSync = Date.now(); save(); render();
+    S.lastSync = Date.now(); save(); render(); if ($('#dEdit').open && editKey != null) openEdit(editKey);
     if (manual) toast('Aktualisiert');
   } catch(e) {
     if (manual) toast('Aktualisierung fehlgeschlagen – später erneut');
   } finally { busy = false; $('#bRef').classList.remove('spin'); syncLine(); }
 }
-
-function notifyNew(it){
+function notify(title, body, tag){
   if (!S.notify || !('Notification' in window) || Notification.permission !== 'granted') return;
-  const body = `Folge ${it.aired} ist erschienen` + (it.progress < it.aired - 1 ? ` · ${it.aired - it.progress} offen` : '');
-  navigator.serviceWorker?.ready.then(r => r.showNotification(it.title, {body, icon: it.cover, badge:'icon-192.png', tag:'ep-' + it.id + '-' + it.aired})).catch(()=>{});
+  navigator.serviceWorker?.ready.then(r => r.showNotification(title, {body, icon:'icon-192.png', badge:'icon-192.png', tag:'ep-' + tag})).catch(()=>{});
 }
 
-// ---------- Darstellung ----------
+// ---------- Text-Helfer ----------
 const fmtDay = new Intl.DateTimeFormat('de-DE', {weekday:'short', day:'numeric', month:'short'});
+const fmtDate = new Intl.DateTimeFormat('de-DE', {day:'numeric', month:'short', year:'numeric'});
 const fmtTime = new Intl.DateTimeFormat('de-DE', {hour:'2-digit', minute:'2-digit'});
 const fmtMonth = new Intl.DateTimeFormat('de-DE', {month:'long', year:'numeric'});
-function dayKey(d){ return d.getFullYear() + '-' + d.getMonth() + '-' + d.getDate(); }
+const dayKey = d => d.getFullYear() + '-' + d.getMonth() + '-' + d.getDate();
 function dayLabel(d){
-  const t = new Date(); const tm = new Date(t); tm.setDate(t.getDate() + 1);
+  const t = new Date(), tm = new Date(); tm.setDate(t.getDate() + 1);
   if (dayKey(d) === dayKey(t)) return 'Heute';
   if (dayKey(d) === dayKey(tm)) return 'Morgen';
   return fmtDay.format(d);
@@ -222,91 +327,154 @@ function until(sec){
   if (s <= 0) return 'jetzt';
   const h = Math.round(s/3600000);
   if (h < 1) return 'in ' + Math.max(1, Math.round(s/60000)) + ' Min.';
-  if (h < 24) return 'in ' + h + ' Std.';
-  const d = Math.round(s/86400000); return 'in ' + d + (d === 1 ? ' Tag' : ' Tagen');
+  if (h < 36) return 'in ' + h + ' Std.';
+  const d = Math.round(s/86400000); return 'in ' + d + ' Tagen';
 }
-function nextOf(it){ return (it.schedule || []).find(s => s.at*1000 > Date.now()); }
-function startText(it){
-  const s = it.start || {};
-  if (s.year && s.month && s.day) return 'Start ' + fmtDay.format(new Date(s.year, s.month-1, s.day));
-  if (s.year && s.month) return 'Start ' + fmtMonth.format(new Date(s.year, s.month-1, 1));
-  if (s.year) return 'Start ' + s.year;
-  return 'Start noch offen';
+function startText(s){
+  const d = s.sd || {};
+  if (d.year && d.month && d.day) return fmtDate.format(new Date(d.year, d.month-1, d.day));
+  if (d.year && d.month) return fmtMonth.format(new Date(d.year, d.month-1, 1));
+  if (d.year) return String(d.year);
+  return 'Termin offen';
 }
-function line(it){
-  const n = nextOf(it);
-  if (n) { const d = new Date(n.at*1000); return `Folge ${n.ep} · ${dayLabel(d)}, ${fmtTime.format(d)} · ${until(n.at)}`; }
-  if (it.status === 'NOT_YET_RELEASED') return startText(it);
-  if (it.status === 'FINISHED') return 'Abgeschlossen' + (it.episodes ? ` · ${it.episodes} Folgen` : '');
-  if (it.status === 'HIATUS') return 'Pause – kein Termin';
-  if (it.status === 'CANCELLED') return 'Abgebrochen';
-  return 'Nächster Termin noch unbekannt';
+const when = at => { const d = new Date(at*1000); return `${dayLabel(d)}, ${fmtTime.format(d)}`; };
+const img = (src, cls = 'th') => src ? `<img class="${cls}" src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<div class="${cls}"></div>`;
+const plural = (n, a, b) => n === 1 ? a : b;
+function seasonState(s){
+  switch (s.st) {
+    case 'FINISHED': return [`${s.eps || s.aired} Folgen · abgeschlossen`, ''];
+    case 'RELEASING': return [`läuft · ${s.aired}${s.eps ? ' von ' + s.eps : ''} Folgen erschienen`, 'a'];
+    case 'NOT_YET_RELEASED': return [`geplant · ${startText(s)}`, 'y'];
+    case 'HIATUS': return ['pausiert', ''];
+    case 'CANCELLED': return ['abgebrochen', ''];
+    default: return [s.eps ? s.eps + ' Folgen' : '', ''];
+  }
 }
-const img = (src, cls='th') => src ? `<img class="${cls}" src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<div class="${cls}"></div>`;
-const openCount = it => Math.max(0, (it.aired||0) - (it.progress||0));
 
-function card(it){
-  const tot = it.episodes || Math.max(it.aired||0, it.progress||0, 1);
-  const open = openCount(it);
-  const of = it.episodes ? ` von ${it.episodes}` : (it.aired ? ` von ${it.aired}+` : '');
+// ---------- Darstellung ----------
+function trackHTML(v, f){
+  const segs = v.ss.map((s, i) => {
+    const L = s.eps || Math.max(s.aired, 12);
+    const w = i < v.ci ? 1 : i === v.ci ? Math.min(1, (f.ep || 0) / L) : 0;
+    return {L:Math.max(L, 6), i, s, w, a:Math.min(1, s.aired / L)};
+  });
+  let h = `<div class="trk" aria-hidden="true">${segs.map(g => `<span class="sg${g.s.st === 'NOT_YET_RELEASED' ? ' pl2' : ''}${g.i === v.ci ? ' cu' : ''}" style="flex:${g.L} 1 0"><b style="width:${g.a*100}%"></b><i style="width:${g.w*100}%"></i></span>`).join('')}</div>`;
+  if (v.ss.length > 1 && v.ss.length <= 10) h += `<div class="tl" aria-hidden="true">${segs.map(g => `<span style="flex:${g.L} 1 0" class="${g.i === v.ci ? 'on' : ''}">S${g.i + 1}</span>`).join('')}</div>`;
+  return h;
+}
+function posText(v, f){
+  const of = v.cur.eps ? ` von ${v.cur.eps}` : '';
+  return v.ss.length > 1 ? `<b>Staffel ${v.ci + 1}</b> von ${v.ss.length} · Folge ${f.ep || 0}${of}` : `Folge <b>${f.ep || 0}</b>${of}`;
+}
+function card(f){
+  const v = view(f), done = f.list !== 'watch';
+  let status = '';
+  if (done) status = `<span class="meta">${f.list === 'drop' ? 'Abgebrochen' : 'Fertig geschaut'}${v.planned.length ? ` · <span class="wait">Staffel ${v.planned[0].n} geplant: ${esc(startText(v.planned[0].s))}</span>` : ''}</span>`;
+  else if (v.state === 'new') {
+    const firstOpen = v.ss.findIndex((s, i) => i >= v.ci && (i > v.ci ? s.aired > 0 : s.aired > (f.ep || 0)));
+    status = `<span class="new">${v.open} ${plural(v.open, 'neue Folge', 'neue Folgen')} verfügbar${firstOpen > v.ci ? ` · ab Staffel ${firstOpen + 1}` : ''}</span>` +
+      (v.next ? `<span class="meta">Nächste: S${v.next.n} F${v.next.ep} · ${esc(when(v.next.at))}</span>` : '');
+  }
+  else if (v.state === 'airing') status = `<span class="meta">${v.next ? `Folge ${v.next.ep} · ${esc(when(v.next.at))} · ${until(v.next.at)}` : 'Nächster Termin noch unbekannt'}</span>`;
+  else if (v.state === 'waiting') status = `<span class="wait">Staffel ${v.planned[0].n} geplant · ${esc(startText(v.planned[0].s))}</span>`;
+  else status = `<span class="meta">Alles gesehen</span><button class="mini" data-done="${f.key}">Zu „Fertig“ verschieben</button>`;
+  const canPlus = !done && (v.state === 'new' || v.state === 'airing');
   return `<div class="card">
-    ${img(it.cover)}
+    ${img(v.cur.cover)}
     <div class="bd">
-      <button class="tt" data-edit="${it.id}">${esc(it.title)}</button>
-      <div class="meta">Gesehen: Folge ${it.progress||0}${of}</div>
-      ${open ? `<div class="meta new">${open === 1 ? '1 neue Folge verfügbar' : open + ' neue Folgen verfügbar'}</div>` : ''}
-      <div class="meta">${esc(line(it))}</div>
-      <div class="bar"><b style="width:${Math.min(100,(it.aired||0)/tot*100)}%"></b><i style="width:${Math.min(100,(it.progress||0)/tot*100)}%"></i></div>
+      <button class="tt" data-edit="${f.key}">${esc(v.title)}</button>
+      <span class="meta">${posText(v, f)}</span>
+      ${status}
+      ${trackHTML(v, f)}
     </div>
-    ${it.list === 'watch' && it.status !== 'NOT_YET_RELEASED' ? `<button class="pl ${open ? 'hot' : ''}" data-plus="${it.id}" aria-label="Folge ${(it.progress||0)+1} als gesehen markieren">+1</button>` : ''}
+    ${canPlus ? `<button class="pl ${v.open ? 'hot' : ''}" data-plus="${f.key}" aria-label="Nächste Folge als gesehen markieren">+1</button>` : ''}
   </div>`;
+}
+function section(title, list, dot){
+  return list.length ? `<h2 class="sec" style="--dot:${dot}">${title} <span class="c">${list.length}</span></h2><div class="grid">${list.map(card).join('')}</div>` : '';
 }
 
 function render(){
-  const w = S.items.filter(i => i.list === 'watch'), d = S.items.filter(i => i.list !== 'watch');
-  const newCount = w.filter(openCount).length;
-  document.querySelector('[data-t=watch]').innerHTML = 'Am Schauen' + (newCount ? `<span class="n">${newCount}</span>` : '');
-  document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-selected', b.dataset.t === tab));
   syncLine();
+  const w = S.frs.filter(f => f.list === 'watch'), d = S.frs.filter(f => f.list !== 'watch');
+  const vs = new Map(S.frs.map(f => [f, view(f)]));
+  const newN = w.filter(f => vs.get(f).open).length;
+  document.querySelector('[data-t=dash]').innerHTML = 'Übersicht' + (newN ? `<span class="n">${newN}</span>` : '');
+  document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-selected', b.dataset.t === tab));
   const m = $('#main');
-  if (tab === 'watch') {
-    if (!w.length) { m.innerHTML = `<div class="empty"><b>Noch nichts auf der Liste</b>Tippe auf <strong>+</strong>, suche einen Anime und füge ihn hinzu.</div>`; return; }
-    const key = i => openCount(i) ? -1e12 + (nextOf(i)?.at || 0) : (nextOf(i)?.at || 9e12);
-    m.innerHTML = w.sort((a,b) => key(a) - key(b)).map(card).join('');
+
+  if (tab === 'dash') {
+    if (!w.length) { m.innerHTML = `<div class="empty"><b>Noch nichts auf der Liste</b>Tippe auf <strong>+</strong>, suche einen Anime und füge ihn hinzu. Alle Staffeln der Serie werden automatisch zusammengefasst.</div>`; return; }
+    const open = w.reduce((a, f) => a + vs.get(f).open, 0);
+    const nx = w.map(f => ({f, n:vs.get(f).next})).filter(x => x.n).sort((a, b) => a.n.at - b.n.at)[0];
+    const seen = S.frs.reduce((a, f) => a + vs.get(f).watched, 0);
+    const plannedN = S.frs.reduce((a, f) => a + vs.get(f).planned.length, 0);
+    const by = st => w.filter(f => vs.get(f).state === st);
+    const order = (a, b) => (vs.get(a).next?.at || 9e12) - (vs.get(b).next?.at || 9e12);
+    const sdOrder = (a, b) => sdKey(vs.get(a).planned[0].s) - sdKey(vs.get(b).planned[0].s);
+    m.innerHTML = `<div class="stats">
+        <div class="tile ${open ? 'hot' : ''}"><span class="v">${open}</span><span class="k">${plural(open, 'neue Folge', 'neue Folgen')} zum Schauen</span></div>
+        <button class="tile" data-tab="cal"><span class="k">Nächste Folge</span>${nx ? `<span class="v s">${esc(when(nx.n.at))}</span><span class="x">${esc(vs.get(nx.f).title)}</span>` : `<span class="v s">–</span>`}</button>
+        <div class="tile"><span class="v">${w.length}</span><span class="k">${plural(w.length, 'Serie', 'Serien')} am Schauen</span></div>
+        <button class="tile" data-tab="cal"><span class="v">${plannedN}</span><span class="k">${plural(plannedN, 'Staffel', 'Staffeln')} angekündigt</span><span class="x">${seen} Folgen gesehen</span></button>
+      </div>` +
+      section('Neue Folgen', by('new').sort(order), 'var(--acc)') +
+      section('Läuft gerade', by('airing').sort(order), 'var(--acc2)') +
+      section('Wartet auf neue Staffel', by('waiting').sort(sdOrder), 'var(--sun)') +
+      section('Alles gesehen', by('complete'), 'var(--ok)');
   } else if (tab === 'done') {
-    m.innerHTML = d.length ? d.sort((a,b) => (b.doneAt||0) - (a.doneAt||0)).map(card).join('')
-      : `<div class="empty"><b>Noch nichts abgeschlossen</b>Serien, die du fertig geschaut oder abgebrochen hast, landen hier.</div>`;
+    m.innerHTML = d.length ? `<div class="grid">${d.sort((a, b) => (b.doneAt || 0) - (a.doneAt || 0)).map(card).join('')}</div>`
+      : `<div class="empty"><b>Noch nichts abgeschlossen</b>Serien, die du fertig geschaut oder abgebrochen hast, landen hier. Kommt eine neue Staffel, holt die App sie automatisch zurück.</div>`;
   } else {
-    const ev = [];
-    for (const it of w) for (const s of it.schedule || []) if (s.at*1000 > Date.now() - 3600e3) ev.push({it, ...s});
-    ev.sort((a,b) => a.at - b.at);
-    if (!ev.length) { m.innerHTML = `<div class="empty"><b>Keine Termine</b>Für deine laufenden Serien sind gerade keine Folgen angekündigt.</div>`; return; }
-    let last = '', h = '';
-    for (const e of ev) {
+    const now = Date.now()/1000, ev = [];
+    for (const f of w) { const v = vs.get(f); v.ss.forEach((s, i) => { if (i >= v.ci) for (const e of s.sched || []) if (e.at > now - 3600) ev.push({f, v, s, n:i + 1, ...e}); }); }
+    ev.sort((a, b) => a.at - b.at);
+    const pl = S.frs.flatMap(f => vs.get(f).planned.map(p => ({f, ...p}))).filter(x => x.f.list !== 'drop').sort((a, b) => sdKey(a.s) - sdKey(b.s));
+    let h = `<h2 class="sec" style="--dot:var(--acc2)">Nächste Folgen <span class="c">${ev.length}</span></h2>`;
+    if (!ev.length) h += `<div class="meta">Für deine laufenden Serien sind gerade keine Folgen angekündigt.</div>`;
+    let last = '';
+    for (const e of ev.slice(0, 40)) {
       const dt = new Date(e.at*1000), lab = dayLabel(dt);
       if (lab !== last) { h += `<div class="day">${esc(lab)}</div>`; last = lab; }
-      h += `<div class="row"><span class="tm">${fmtTime.format(dt)}</span>${img(e.it.cover)}<div class="bd"><button class="tt" data-edit="${e.it.id}">${esc(e.it.title)}</button><span class="meta">Folge ${e.ep}${e.it.episodes ? ' von ' + e.it.episodes : ''} · ${until(e.at)}</span></div></div>`;
+      h += `<div class="row"><span class="tm">${fmtTime.format(dt)}</span>${img(e.s.cover)}<div class="bd"><button class="tt" data-edit="${e.f.key}">${esc(e.v.title)}</button><span class="meta">${e.v.ss.length > 1 ? `Staffel ${e.n} · ` : ''}Folge ${e.ep}${e.s.eps ? ' von ' + e.s.eps : ''} · ${until(e.at)}</span></div></div>`;
     }
+    h += `<h2 class="sec" style="--dot:var(--sun)">Angekündigte Staffeln <span class="c">${pl.length}</span></h2>`;
+    h += pl.length ? pl.map(p => `<div class="row">${img(p.s.cover)}<div class="bd"><button class="tt" data-edit="${p.f.key}">${esc(view(p.f).title)}</button><span class="meta">Staffel ${p.n}${p.s.t !== view(p.f).title ? ' · ' + esc(p.s.t) : ''}</span></div><span class="chip y">${esc(startText(p.s))}</span></div>`).join('')
+      : `<div class="meta">Zu deinen Serien ist gerade keine neue Staffel angekündigt.</div>`;
     m.innerHTML = h;
   }
 }
 function syncLine(){
-  if (!S.lastSync || !S.items.length) { $('#sync').textContent = S.items.length ? 'Wird aktualisiert …' : 'Füge deinen ersten Anime hinzu'; return; }
+  if (!S.lastSync || !S.frs.length) { $('#sync').textContent = S.frs.length ? 'Wird aktualisiert …' : 'Füge deinen ersten Anime hinzu'; return; }
   const min = Math.round((Date.now() - S.lastSync)/60000);
   $('#sync').textContent = 'Aktualisiert ' + (min < 1 ? 'gerade eben' : min < 60 ? `vor ${min} Min.` : min < 1440 ? `vor ${Math.round(min/60)} Std.` : `am ${fmtDay.format(new Date(S.lastSync))}`);
 }
-
 let tt;
 function toast(msg, undo){
   document.querySelector('.toast')?.remove(); clearTimeout(tt);
-  const t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role','status');
+  const t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status');
   t.textContent = msg;
   if (undo) { const b = document.createElement('button'); b.textContent = 'Rückgängig'; b.onclick = () => { undo(); t.remove(); }; t.append(b); }
   document.body.append(t); tt = setTimeout(() => t.remove(), 4000);
 }
 
+// ---------- Aktionen ----------
+const byKey = k => S.frs.find(f => f.key === k);
+const snap = f => ({cur:f.cur, ep:f.ep, list:f.list, doneAt:f.doneAt, doneN:f.doneN});
+function markDone(f){ const v = view(f); f.list = 'done'; f.doneAt = Date.now(); f.doneN = v.released; }
+function plus(f){
+  const v = view(f), s = v.cur, nx = v.ss[v.ci + 1];
+  if (s.eps && (f.ep || 0) >= s.eps) {
+    if (!nx || nx.aired < 1) return null;
+    f.cur = nx.id; f.ep = 1;
+  } else f.ep = (f.ep || 0) + 1;
+  const v2 = view(f);
+  if (v2.state === 'complete') { markDone(f); return 'Serie komplett gesehen 🎉'; }
+  return (v2.ss.length > 1 ? `Staffel ${v2.ci + 1}, ` : '') + `Folge ${f.ep} gesehen`;
+}
+
 // ---------- Suche ----------
-let sq = 0, st;
+let sq = 0, st, found = [];
 async function search(q){
   const my = ++sq, res = $('#res');
   if (q.trim().length < 2) { res.innerHTML = ''; return; }
@@ -314,98 +482,113 @@ async function search(q){
   try {
     const d = await gql(`query($q:String){Page(perPage:20){media(search:$q,type:ANIME,sort:SEARCH_MATCH,isAdult:false){${FIELDS}}}}`, {q});
     if (my !== sq) return;
-    const list = d.Page.media;
-    window._found = list;
-    res.innerHTML = list.length ? list.map((m, i) => {
-      const have = S.items.some(x => x.id === m.id);
-      const info = [m.format?.replace('_',' '), m.seasonYear, m.episodes ? m.episodes + ' Folgen' : null, {RELEASING:'läuft', NOT_YET_RELEASED:'kommt noch', FINISHED:'abgeschlossen', HIATUS:'pausiert', CANCELLED:'abgebrochen'}[m.status]].filter(Boolean).join(' · ');
+    found = d.Page.media;
+    res.innerHTML = found.length ? found.map((m, i) => {
+      const have = S.frs.some(f => f.ids.includes(m.id) || component(f.cur).includes(m.id));
+      const info = [m.format?.replace('_', ' '), m.seasonYear, m.episodes ? m.episodes + ' Folgen' : null, {RELEASING:'läuft', NOT_YET_RELEASED:'kommt noch', FINISHED:'abgeschlossen', HIATUS:'pausiert', CANCELLED:'abgebrochen'}[m.status]].filter(Boolean).join(' · ');
       return `<button class="row" data-add="${i}">${img(m.coverImage.medium)}<div class="bd"><span class="tt">${esc(titleOf(m))}</span>${m.title.english && m.title.romaji !== m.title.english ? `<span class="meta">${esc(m.title.romaji)}</span>` : ''}<span class="meta">${esc(info)}</span></div>${have ? '<span class="added">✓ Auf Liste</span>' : ''}</button>`;
     }).join('') : '<div class="empty">Nichts gefunden. Versuch den japanischen oder englischen Titel.</div>';
   } catch(e) { if (my === sq) res.innerHTML = '<div class="empty">Suche gerade nicht möglich. Internetverbindung prüfen.</div>'; }
 }
+async function add(m){
+  const exist = S.frs.find(f => f.ids.includes(m.id) || component(f.cur).includes(m.id));
+  $('#dSearch').close(); $('#q').value = ''; $('#res').innerHTML = '';
+  if (exist) { openEdit(exist.key); return; }
+  S.media[m.id] = slim(m);
+  const f = {key:m.id, ids:[m.id], cur:m.id, ep:0, list:'watch', added:Date.now()};
+  S.frs.push(f); rebuild(); save(); tab = 'dash'; render();
+  loadingSeasons = true; openEdit(f.key);
+  try { await resolve([m.id, ...S.media[m.id].rel]); } catch(e) { toast('Staffeln konnten nicht geladen werden'); }
+  loadingSeasons = false;
+  rebuild();
+  const g = S.frs.find(x => x.ids.includes(m.id)) || f;
+  g.lastAired = view(g).totalAired;
+  if (!S.lastSync) S.lastSync = Date.now();
+  save(); render();
+  if ($('#dEdit').open) openEdit(g.key);
+}
 
-// ---------- Bearbeiten ----------
-function openEdit(id){
-  const it = S.items.find(i => i.id === id); if (!it) return;
-  const dlg = $('#dEdit');
-  const max = it.episodes || 9999;
-  dlg.innerHTML = `<div class="sd">${img(it.cover)}<div><h2>${esc(it.title)}</h2><div class="meta">${esc(line(it))}</div>${it.aired ? `<div class="meta">Bisher erschienen: ${it.aired} Folgen</div>` : ''}</div></div>
-    <div class="lab">Zuletzt gesehene Folge</div>
-    <div class="step"><button data-st="-1" aria-label="Eine Folge weniger">−</button><input id="ep" type="number" inputmode="numeric" min="0" max="${max}" value="${it.progress||0}"><button data-st="1" aria-label="Eine Folge mehr">+</button>${it.aired > (it.progress||0) ? `<button class="btn" data-st="all" style="flex:none;width:auto;font-size:14px">Alle (${it.aired})</button>` : ''}</div>
+// ---------- Detailansicht einer Serie ----------
+let editKey = null, loadingSeasons = false;
+function openEdit(key){
+  const f = byKey(key); if (!f) return;
+  editKey = key;
+  const v = view(f), dlg = $('#dEdit');
+  const max = v.cur.eps || 9999;
+  const total = v.ss.reduce((a, s) => a + (s.eps || 0), 0);
+  dlg.innerHTML = `<div class="sd">${img(v.cur.cover)}<div><h3>${esc(v.title)}</h3>
+      <div class="meta">${v.ss.length} ${plural(v.ss.length, 'Staffel', 'Staffeln')}${total ? ` · ${total} Folgen` : ''}</div>
+      <div class="meta">${v.watched} Folgen gesehen${v.open ? ` · <span class="new">${v.open} offen</span>` : ''}</div></div></div>
+    ${trackHTML(v, f)}
+    <div class="lab">${v.ss.length > 1 ? 'Staffeln – tippe auf die, in der du gerade bist' : 'Staffel'}</div>
+    <div class="ss">${v.ss.map((s, i) => { const [txt, c] = seasonState(s); return `<button class="row${i === v.ci ? ' on' : ''}" data-season="${s.id}">${img(s.cover)}<div class="bd">
+        <span class="nm">Staffel ${i + 1}${i < v.ci ? '<span class="chip g">✓ gesehen</span>' : i === v.ci ? '<span class="chip a">aktuell</span>' : ''}</span>
+        <span class="meta">${esc(s.t)}</span><span class="meta"${c === 'y' ? ' style="color:var(--sun)"' : ''}>${esc(txt)}</span></div></button>`; }).join('')}
+      ${loadingSeasons ? '<div class="meta" style="padding:8px 6px">Weitere Staffeln werden gesucht …</div>' : ''}</div>
+    <div class="lab">Zuletzt gesehene Folge${v.ss.length > 1 ? ' in Staffel ' + (v.ci + 1) : ''}</div>
+    <div class="step"><button data-st="-1" aria-label="Eine Folge weniger">−</button><input id="ep" type="number" inputmode="numeric" min="0" max="${max}" value="${f.ep || 0}"><button data-st="1" aria-label="Eine Folge mehr">+</button>${v.cur.aired > (f.ep || 0) ? `<button class="btn" data-st="all" style="flex:none;width:auto;font-size:14px">Alle (${v.cur.aired})</button>` : ''}</div>
     <div class="seg" role="group" aria-label="Liste">
-      <button data-ls="watch" aria-pressed="${it.list==='watch'}">Am Schauen</button>
-      <button data-ls="done" aria-pressed="${it.list==='done'}">Fertig</button>
-      <button data-ls="drop" aria-pressed="${it.list==='drop'}">Abgebrochen</button>
+      <button data-ls="watch" aria-pressed="${f.list === 'watch'}">Am Schauen</button>
+      <button data-ls="done" aria-pressed="${f.list === 'done'}">Fertig</button>
+      <button data-ls="drop" aria-pressed="${f.list === 'drop'}">Abgebrochen</button>
     </div>
     <div class="acts">
       <button class="btn d" data-del>Entfernen</button>
-      ${it.url ? `<a class="btn" href="${esc(it.url)}" target="_blank" rel="noopener">Auf AniList</a>` : ''}
+      ${v.cur.url ? `<a class="btn" href="${esc(v.cur.url)}" target="_blank" rel="noopener">Auf AniList</a>` : ''}
       <button class="btn p" data-close>Fertig</button>
     </div>`;
   const ep = dlg.querySelector('#ep');
-  const set = v => { it.progress = Math.max(0, Math.min(max, v|0)); ep.value = it.progress;
-    if (it.episodes && it.progress >= it.episodes && it.status === 'FINISHED' && it.list === 'watch') { it.list = 'done'; it.doneAt = Date.now(); markSeg(); toast('Serie abgeschlossen 🎉'); }
-    save(); render(); };
-  const markSeg = () => dlg.querySelectorAll('[data-ls]').forEach(b => b.setAttribute('aria-pressed', b.dataset.ls === it.list));
+  const set = n => { f.ep = Math.max(0, Math.min(max, n | 0)); save(); render(); openEdit(key); };
   ep.onchange = () => set(+ep.value);
   dlg.onclick = e => {
     const b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.st) set(b.dataset.st === 'all' ? it.aired : (it.progress||0) + +b.dataset.st);
-    if (b.dataset.ls) { it.list = b.dataset.ls; if (it.list !== 'watch') it.doneAt = Date.now(); markSeg(); save(); render(); }
-    if (b.hasAttribute('data-del')) {
-      const idx = S.items.indexOf(it); S.items.splice(idx, 1); save(); render(); dlg.close();
-      toast('Entfernt', () => { S.items.splice(idx, 0, it); save(); render(); });
+    if (b.dataset.st) set(b.dataset.st === 'all' ? v.cur.aired : (f.ep || 0) + +b.dataset.st);
+    else if (b.dataset.season) { const id = +b.dataset.season; if (id !== f.cur) { f.cur = id; f.ep = 0; save(); render(); openEdit(key); } }
+    else if (b.dataset.ls) { if (b.dataset.ls === 'done') markDone(f); else { f.list = b.dataset.ls; if (f.list === 'drop') f.doneAt = Date.now(); } save(); render(); openEdit(key); }
+    else if (b.hasAttribute('data-del')) {
+      const idx = S.frs.indexOf(f); S.frs.splice(idx, 1); save(); render(); dlg.close();
+      toast('Entfernt', () => { S.frs.splice(idx, 0, f); save(); render(); });
     }
-    if (b.hasAttribute('data-close')) dlg.close();
+    else if (b.hasAttribute('data-close')) dlg.close();
   };
-  dlg.showModal();
+  if (!dlg.open) dlg.showModal();
 }
 
 // ---------- Ereignisse ----------
-document.querySelector('nav').onclick = e => { const b = e.target.closest('[data-t]'); if (b) { tab = b.dataset.t; render(); scrollTo(0,0); } };
+document.querySelector('nav').onclick = e => { const b = e.target.closest('[data-t]'); if (b) { tab = b.dataset.t; render(); scrollTo(0, 0); } };
 $('#main').onclick = e => {
-  const p = e.target.closest('[data-plus]'), ed = e.target.closest('[data-edit]');
+  const p = e.target.closest('[data-plus]'), ed = e.target.closest('[data-edit]'), dn = e.target.closest('[data-done]'), tb = e.target.closest('[data-tab]');
   if (p) {
-    const it = S.items.find(i => i.id === +p.dataset.plus), prev = it.progress || 0;
-    if (it.episodes && prev >= it.episodes) return;
-    it.progress = prev + 1;
-    let msg = `Folge ${it.progress} gesehen`;
-    if (it.episodes && it.progress >= it.episodes && it.status === 'FINISHED') { it.list = 'done'; it.doneAt = Date.now(); msg = 'Serie abgeschlossen 🎉'; }
+    const f = byKey(+p.dataset.plus), before = snap(f), msg = plus(f);
+    if (!msg) { toast('Noch keine weitere Folge erschienen'); return; }
     save(); render();
-    toast(msg, () => { it.progress = prev; it.list = 'watch'; save(); render(); });
-  } else if (ed) openEdit(+ed.dataset.edit);
+    toast(msg, () => { Object.assign(f, before); save(); render(); });
+  } else if (dn) { const f = byKey(+dn.dataset.done), before = snap(f); markDone(f); save(); render(); toast('Nach „Fertig“ verschoben', () => { Object.assign(f, before); save(); render(); }); }
+  else if (ed) openEdit(+ed.dataset.edit);
+  else if (tb) { tab = tb.dataset.tab; render(); scrollTo(0, 0); }
 };
 $('#bAdd').onclick = () => { $('#dSearch').showModal(); $('#q').focus(); };
 $('#q').oninput = e => { clearTimeout(st); st = setTimeout(() => search(e.target.value), 350); };
-$('#res').onclick = e => {
-  const b = e.target.closest('[data-add]'); if (!b) return;
-  const m = window._found[+b.dataset.add];
-  if (S.items.some(x => x.id === m.id)) { $('#dSearch').close(); openEdit(m.id); return; }
-  const it = apply({id:m.id, progress:0, list:'watch', added:Date.now()}, m);
-  it.lastAired = it.aired;
-  S.items.push(it); if (!S.lastSync) S.lastSync = Date.now(); save();
-  $('#dSearch').close(); $('#q').value = ''; $('#res').innerHTML = '';
-  tab = 'watch'; render(); openEdit(it.id);
-};
+$('#res').onclick = e => { const b = e.target.closest('[data-add]'); if (b) add(found[+b.dataset.add]); };
 document.querySelectorAll('dialog').forEach(d => d.addEventListener('click', e => {
   if (e.target === d && d.classList.contains('sheet')) d.close();
   if (e.target.closest('[data-close]') && d.id !== 'dEdit') d.close();
 }));
+$('#dEdit').addEventListener('close', () => { editKey = null; });
 $('#bRef').onclick = () => refresh(true);
 $('#bSet').onclick = () => {
   $('#cNot').checked = S.notify && ('Notification' in window) && Notification.permission === 'granted';
   $('#notInfo').textContent = !('Notification' in window) ? 'Dieser Browser unterstützt keine Benachrichtigungen.' :
     Notification.permission === 'denied' ? 'Benachrichtigungen sind im Browser blockiert. In den Website-Einstellungen erlauben.' :
     'Wird geprüft, wenn die App offen ist – und, sofern das Handy es erlaubt, auch im Hintergrund.';
-  $('#tBak').value = JSON.stringify({v:1, items:S.items.map(({id, progress, list, doneAt, added}) => ({id, progress, list, doneAt, added}))});
+  $('#tBak').value = JSON.stringify({v:2, frs:S.frs.map(({cur, ep, list, doneAt, doneN, added}) => ({cur, ep, list, doneAt, doneN, added}))});
   $('#dSet').showModal();
 };
 $('#cNot').onchange = async e => {
   if (e.target.checked) {
     const p = 'Notification' in window ? await Notification.requestPermission() : 'denied';
     S.notify = p === 'granted'; e.target.checked = S.notify;
-    if (S.notify) registerPeriodic();
-    else toast('Benachrichtigungen nicht erlaubt');
+    if (S.notify) registerPeriodic(); else toast('Benachrichtigungen nicht erlaubt');
   } else S.notify = false;
   save();
 };
@@ -413,35 +596,31 @@ $('#bCopy').onclick = async () => { try { await navigator.clipboard.writeText($(
 $('#bImp').onclick = () => {
   try {
     const d = JSON.parse($('#tBak').value);
-    if (!Array.isArray(d.items)) throw 0;
+    const rows = Array.isArray(d.frs) ? d.frs : Array.isArray(d.items) ? d.items.map(i => ({cur:i.id, ep:i.progress, list:i.list, doneAt:i.doneAt})) : null;
+    if (!rows) throw 0;
     let n = 0;
-    for (const x of d.items) if (Number.isInteger(x.id)) {
-      const ex = S.items.find(i => i.id === x.id);
-      const v = {id:x.id, progress:x.progress|0, list:['watch','done','drop'].includes(x.list) ? x.list : 'watch', doneAt:x.doneAt, added:x.added};
-      if (ex) Object.assign(ex, v); else { S.items.push({...v, title:'Wird geladen …'}); n++; }
+    for (const x of rows) if (Number.isInteger(x.cur)) {
+      const ex = S.frs.find(f => f.ids.includes(x.cur));
+      const v = {cur:x.cur, ep:x.ep | 0, list:['watch','done','drop'].includes(x.list) ? x.list : 'watch', doneAt:x.doneAt, doneN:x.doneN, added:x.added};
+      if (ex) Object.assign(ex, v); else { S.frs.push({key:x.cur, ids:[x.cur], ...v}); n++; }
     }
     save(); render(); $('#dSet').close(); toast(`Sicherung geladen (${n} neu)`); refresh();
   } catch(e) { toast('Das ist keine gültige Sicherung'); }
 };
-
 async function registerPeriodic(){
-  try {
-    const r = await navigator.serviceWorker.ready;
-    if ('periodicSync' in r) await r.periodicSync.register('check-episodes', {minInterval: 3*3600*1000});
-  } catch(e){}
+  try { const r = await navigator.serviceWorker.ready; if ('periodicSync' in r) await r.periodicSync.register('check-episodes', {minInterval:3*3600*1000}); } catch(e){}
 }
 
 // Automatisch aktualisieren: beim Öffnen, beim Zurückkehren in die App und alle 30 Min.
 document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - S.lastSync > 5*60e3) refresh(); });
 addEventListener('online', () => refresh());
-setInterval(() => { syncLine(); render(); if (!document.hidden && Date.now() - S.lastSync > 30*60e3) refresh(); }, 60e3);
-
+setInterval(() => { if (!$('#dEdit').open) render(); if (!document.hidden && Date.now() - S.lastSync > 30*60e3) refresh(); }, 60e3);
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   navigator.serviceWorker.register('sw.js').then(() => { if (S.notify) registerPeriodic(); }).catch(()=>{});
   navigator.serviceWorker.addEventListener('message', e => { if (e.data === 'refresh') refresh(); });
 }
 
-render(); syncLine(); save(); refresh();
+render(); save(); refresh();
 }
 </script>
 </body>
