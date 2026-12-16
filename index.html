@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Anime Tracker</title>
-<meta name="claude:search" content="Mobile Web-App zum Verfolgen angeschauter Anime-Serien: ein Dashboard fasst jede Serie mit allen Staffeln zusammen, zeigt die aktuelle Staffel und Folge, neue Folgen, Sendetermine und angekündigte Staffeln mit Vorschaubildern. Daten automatisch von AniList.">
+<meta name="claude:search" content="Mobile Web-App zum Verfolgen angeschauter Anime-Serien: ein Dashboard fasst jede Serie mit allen Staffeln zusammen, Staffeln lassen sich abhaken, zeigt neue Folgen, Sendetermine, angekündigte Staffeln und auf welcher Streaming-Plattform sie laufen. Daten automatisch von AniList.">
 <meta name="theme-color" content="#16131f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -25,7 +25,7 @@ h1{font-size:24px;margin:0;flex:1;letter-spacing:-.01em}
 .spin svg{animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
 #sync{font-size:13px;color:var(--mute);margin:0 auto 8px;max-width:960px}
 nav{display:flex;gap:4px;border-bottom:1px solid var(--line);max-width:960px;margin:0 auto}
-nav button{flex:1;padding:12px 4px;color:var(--mute);font-weight:600;font-size:15px;border-bottom:2px solid transparent}
+nav button{flex:1;padding:12px 2px;color:var(--mute);font-weight:600;font-size:14.5px;white-space:nowrap;border-bottom:2px solid transparent}
 nav button[aria-selected=true]{color:var(--ink);border-color:var(--acc)}
 nav .n{font-size:12px;background:var(--acc);color:#fff;border-radius:9px;padding:0 6px;margin-left:4px}
 main{padding:14px 16px calc(env(safe-area-inset-bottom) + 100px);max-width:960px;margin:0 auto}
@@ -112,6 +112,29 @@ label.sw{display:flex;align-items:center;gap:12px;min-height:48px}
 label.sw span{flex:1}
 .lab{font-size:13px;color:var(--mute);margin:16px 0 6px}
 textarea{width:100%;height:90px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px;font:13px/1.4 ui-monospace,monospace}
+/* Staffel abhaken */
+.ss .srow{border-radius:12px;padding:4px 6px;margin-bottom:2px}
+.ss .srow.on{background:var(--soft)}
+.ss .top2{display:flex;align-items:center;gap:8px}
+.ss .sel{flex:1;display:flex;gap:12px;align-items:center;text-align:left;padding:4px 0}
+.ss .sel .th{width:40px;height:56px;border-radius:7px}
+.ss .sel .bd{gap:1px}
+.ck{flex:none;width:44px;height:44px;border-radius:50%;border:2px solid #4a4266;color:transparent;font-size:20px;font-weight:800;display:grid;place-items:center}
+.ck.on{background:var(--ok);border-color:var(--ok);color:#10231c}
+.ck:disabled{opacity:.3}
+.pf{display:flex;flex-wrap:wrap;gap:6px;padding:2px 0 6px 52px}
+.pf a,.plink{font-size:12px;font-weight:650;padding:3px 9px;border-radius:8px;background:var(--bg);color:var(--ink);text-decoration:none;display:inline-flex;gap:6px;align-items:center}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--c,var(--mute));flex:none;display:inline-block}
+/* Streaming */
+.note{font-size:13px;color:var(--mute);background:var(--card);border-radius:12px;padding:10px 12px;margin-bottom:4px}
+h2.plat{font-size:17px;margin:22px 0 6px;display:flex;align-items:center;gap:10px}
+h2.plat .dot{width:12px;height:12px}
+h2.plat .c{font-size:13px;color:var(--mute);font-weight:600}
+a.row{color:inherit;text-decoration:none}
+.langs{display:flex;gap:4px;flex-wrap:wrap;margin-top:2px}
+.lg{font-size:11.5px;font-weight:650;padding:1px 6px;border-radius:6px;background:var(--soft);color:var(--mute)}
+.lg.de{background:#58d6a61f;color:var(--ok)}
+.go{flex:none;color:var(--mute);font-size:20px}
 .toast{position:fixed;left:16px;right:16px;margin:0 auto;width:fit-content;bottom:calc(env(safe-area-inset-bottom) + 96px);background:#fff;color:#16131f;padding:10px 16px;border-radius:12px;font-weight:600;font-size:14px;z-index:20;box-shadow:0 6px 20px #0006;display:flex;gap:14px;align-items:center}
 .toast button{color:var(--acc);font-weight:700;white-space:nowrap;min-height:32px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -128,6 +151,7 @@ textarea{width:100%;height:90px;background:var(--bg);color:var(--ink);border:1px
   <nav role="tablist">
     <button role="tab" data-t="dash" aria-selected="true">Übersicht</button>
     <button role="tab" data-t="cal" aria-selected="false">Termine</button>
+    <button role="tab" data-t="stream" aria-selected="false">Streaming</button>
     <button role="tab" data-t="done" aria-selected="false">Fertig</button>
   </nav>
 </header>
@@ -168,7 +192,8 @@ const FIELDS = `id siteUrl episodes status format seasonYear
   startDate{year month day}
   nextAiringEpisode{episode airingAt}
   airingSchedule(notYetAired:true,perPage:6){nodes{episode airingAt}}
-  relations{edges{relationType node{id type}}}`;
+  relations{edges{relationType node{id type}}}
+  externalLinks{site url type language color isDisabled}`;
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -221,8 +246,10 @@ function slim(m){
   if (m.nextAiringEpisode && !sched.some(s => s.ep === m.nextAiringEpisode.episode)) sched.unshift({ep:m.nextAiringEpisode.episode, at:m.nextAiringEpisode.airingAt});
   return {id:m.id, t:titleOf(m), ro:m.title.romaji, cover:m.coverImage.medium || m.coverImage.large, url:m.siteUrl,
     eps:m.episodes, st:m.status, fmt:m.format, sd:m.startDate || {}, aired:airedOf(m), sched,
+    links:dedupe((m.externalLinks || []).filter(l => l.type === 'STREAMING' && !l.isDisabled && /^https?:/.test(l.url)).map(l => ({site:l.site, url:l.url, lang:l.language || '', color:/^#[0-9a-f]{3,8}$/i.test(l.color || '') ? l.color : ''}))),
     rel:(m.relations?.edges || []).filter(e => (e.relationType === 'SEQUEL' || e.relationType === 'PREQUEL') && e.node.type === 'ANIME').map(e => e.node.id)};
 }
+function dedupe(ls){ const seen = new Set(); return ls.filter(l => { const k = l.site + '|' + l.lang; if (seen.has(k)) return false; seen.add(k); return true; }); }
 // Lädt Einträge und folgt Vorgängern/Nachfolgern, bis die ganze Reihe bekannt ist
 async function resolve(seeds){
   const seen = new Set(), q = [...seeds];
@@ -394,6 +421,58 @@ function section(title, list, dot){
   return list.length ? `<h2 class="sec" style="--dot:${dot}">${title} <span class="c">${list.length}</span></h2><div class="grid">${list.map(card).join('')}</div>` : '';
 }
 
+// ---------- Streaming ----------
+const LANG = {Japanese:'Japanisch', English:'Englisch', German:'Deutsch', French:'Französisch', Spanish:'Spanisch', Italian:'Italienisch', Portuguese:'Portugiesisch', Korean:'Koreanisch', Chinese:'Chinesisch', Arabic:'Arabisch', Russian:'Russisch'};
+// Plattformen einer Staffel; ohne eigene Angabe die der letzten Staffel davor (voraussichtlich)
+function platformsOf(v, i){
+  const s = v.ss[i];
+  if (s.links?.length) return {links:s.links, est:0};
+  for (let j = i - 1; j >= 0; j--) if (v.ss[j].links?.length) return {links:v.ss[j].links, est:j + 1};
+  return {links:[], est:0};
+}
+function pfChips(v, i){
+  const {links, est} = platformsOf(v, i);
+  if (!links.length) return '';
+  const sites = [...new Map(links.map(l => [l.site, l])).values()];
+  return `<div class="pf">${est ? '<span class="chip y">voraussichtlich</span>' : ''}${sites.map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener"><span class="dot" style="--c:${esc(l.color || '')}"></span>${esc(l.site)}</a>`).join('')}</div>`;
+}
+function streamHTML(vs){
+  const groups = new Map(), none = [];
+  for (const f of S.frs) {
+    if (f.list === 'drop') continue;
+    const v = vs.get(f);
+    v.ss.forEach((s, i) => {
+      if (i < v.ci) return;
+      if (f.list === 'done' && s.st !== 'NOT_YET_RELEASED') return;
+      if (i === v.ci && v.state === 'complete') return;
+      const {links, est} = platformsOf(v, i);
+      const e = {f, v, s, i, est};
+      if (!links.length) { none.push(e); return; }
+      const bySite = new Map();
+      for (const l of links) { if (!bySite.has(l.site)) bySite.set(l.site, {url:l.url, color:l.color, langs:new Set()}); if (l.lang) bySite.get(l.site).langs.add(l.lang); }
+      for (const [site, x] of bySite) {
+        if (!groups.has(site)) groups.set(site, {color:x.color, items:[]});
+        groups.get(site).items.push({...e, url:x.url, langs:[...x.langs]});
+      }
+    });
+  }
+  const when2 = e => e.s.st === 'NOT_YET_RELEASED' ? `ab ${startText(e.s)}` : e.s.st === 'RELEASING' ? 'läuft gerade' : e.i === e.v.ci ? 'du schaust gerade' : 'als Nächstes';
+  const row = e => `<a class="row" href="${esc(e.url)}" target="_blank" rel="noopener">${img(e.s.cover)}<div class="bd">
+      <span class="tt">${esc(e.v.title)}</span>
+      <span class="meta">${e.v.ss.length > 1 ? `Staffel ${e.i + 1} · ` : ''}${esc(when2(e))}${e.est ? ` · <span class="wait">voraussichtlich, wie Staffel ${e.est}</span>` : ''}</span>
+      ${e.langs.length ? `<span class="langs">${e.langs.sort((a, b) => (b === 'German') - (a === 'German')).map(l => `<span class="lg${l === 'German' ? ' de' : ''}">${esc(LANG[l] || l)}</span>`).join('')}</span>` : ''}
+    </div><span class="go" aria-hidden="true">›</span></a>`;
+  if (!groups.size && !none.length) return `<div class="empty"><b>Noch keine Serien</b>Hier siehst du, wo deine aktuellen und kommenden Staffeln laufen.</div>`;
+  let h = `<div class="note">Laut AniList. „Voraussichtlich“ heißt: Für die neue Staffel ist noch nichts eingetragen, daher die Plattform der Staffel davor. Ob ein Titel in Deutschland verfügbar ist, kann abweichen.</div>`;
+  for (const [site, g] of [...groups].sort((a, b) => b[1].items.length - a[1].items.length || a[0].localeCompare(b[0]))) {
+    g.items.sort((a, b) => sdKey(a.s) - sdKey(b.s));
+    h += `<h2 class="plat"><span class="dot" style="--c:${esc(g.color || '')}"></span>${esc(site)} <span class="c">${g.items.length}</span></h2>${g.items.map(row).join('')}`;
+  }
+  if (none.length) h += `<h2 class="plat"><span class="dot"></span>Noch keine Plattform bekannt <span class="c">${none.length}</span></h2>` +
+    none.map(e => `<div class="row">${img(e.s.cover)}<div class="bd"><button class="tt" data-edit="${e.f.key}">${esc(e.v.title)}</button><span class="meta">${e.v.ss.length > 1 ? `Staffel ${e.i + 1} · ` : ''}${esc(when2(e))}</span></div></div>`).join('');
+  return h;
+}
+
 function render(){
   syncLine();
   const w = S.frs.filter(f => f.list === 'watch'), d = S.frs.filter(f => f.list !== 'watch');
@@ -422,6 +501,8 @@ function render(){
       section('Läuft gerade', by('airing').sort(order), 'var(--acc2)') +
       section('Wartet auf neue Staffel', by('waiting').sort(sdOrder), 'var(--sun)') +
       section('Alles gesehen', by('complete'), 'var(--ok)');
+  } else if (tab === 'stream') {
+    m.innerHTML = streamHTML(vs);
   } else if (tab === 'done') {
     m.innerHTML = d.length ? `<div class="grid">${d.sort((a, b) => (b.doneAt || 0) - (a.doneAt || 0)).map(card).join('')}</div>`
       : `<div class="empty"><b>Noch nichts abgeschlossen</b>Serien, die du fertig geschaut oder abgebrochen hast, landen hier. Kommt eine neue Staffel, holt die App sie automatisch zurück.</div>`;
@@ -455,7 +536,7 @@ function toast(msg, undo){
   const t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status');
   t.textContent = msg;
   if (undo) { const b = document.createElement('button'); b.textContent = 'Rückgängig'; b.onclick = () => { undo(); t.remove(); }; t.append(b); }
-  document.body.append(t); tt = setTimeout(() => t.remove(), 4000);
+  (document.querySelector('dialog[open]') || document.body).append(t); tt = setTimeout(() => t.remove(), 4000);
 }
 
 // ---------- Aktionen ----------
@@ -471,6 +552,17 @@ function plus(f){
   const v2 = view(f);
   if (v2.state === 'complete') { markDone(f); return 'Serie komplett gesehen 🎉'; }
   return (v2.ss.length > 1 ? `Staffel ${v2.ci + 1}, ` : '') + `Folge ${f.ep} gesehen`;
+}
+
+const seasonDone = (v, f, i) => i < v.ci || (i === v.ci && lenOf(v.ss[i]) > 0 && (f.ep || 0) >= lenOf(v.ss[i]) && !v.ss[i + 1]);
+function checkSeason(f, i){
+  const v = view(f), s = v.ss[i];
+  if (seasonDone(v, f, i)) { f.cur = s.id; f.ep = 0; return `Staffel ${i + 1} wieder als offen markiert`; }
+  if (s.aired < 1) return null;
+  const full = s.st === 'FINISHED' || (s.eps && s.aired >= s.eps);
+  if (full && v.ss[i + 1]) { f.cur = v.ss[i + 1].id; f.ep = 0; } else { f.cur = s.id; f.ep = s.aired; }
+  if (!full) return `Staffel ${i + 1}: alle ${s.aired} erschienenen Folgen abgehakt`;
+  return i > v.ci ? `Staffel ${v.ci + 1}–${i + 1} abgehakt` : `Staffel ${i + 1} abgehakt`;
 }
 
 // ---------- Suche ----------
@@ -520,10 +612,11 @@ function openEdit(key){
       <div class="meta">${v.ss.length} ${plural(v.ss.length, 'Staffel', 'Staffeln')}${total ? ` · ${total} Folgen` : ''}</div>
       <div class="meta">${v.watched} Folgen gesehen${v.open ? ` · <span class="new">${v.open} offen</span>` : ''}</div></div></div>
     ${trackHTML(v, f)}
-    <div class="lab">${v.ss.length > 1 ? 'Staffeln – tippe auf die, in der du gerade bist' : 'Staffel'}</div>
-    <div class="ss">${v.ss.map((s, i) => { const [txt, c] = seasonState(s); return `<button class="row${i === v.ci ? ' on' : ''}" data-season="${s.id}">${img(s.cover)}<div class="bd">
-        <span class="nm">Staffel ${i + 1}${i < v.ci ? '<span class="chip g">✓ gesehen</span>' : i === v.ci ? '<span class="chip a">aktuell</span>' : ''}</span>
-        <span class="meta">${esc(s.t)}</span><span class="meta"${c === 'y' ? ' style="color:var(--sun)"' : ''}>${esc(txt)}</span></div></button>`; }).join('')}
+    <div class="lab">${v.ss.length > 1 ? 'Staffeln – Haken setzt eine Staffel auf gesehen, Antippen macht sie zur aktuellen' : 'Staffel'}</div>
+    <div class="ss">${v.ss.map((s, i) => { const [txt, c] = seasonState(s), dn = seasonDone(v, f, i); return `<div class="srow${i === v.ci ? ' on' : ''}"><div class="top2"><button class="sel" data-season="${s.id}">${img(s.cover)}<div class="bd">
+        <span class="nm">Staffel ${i + 1}${dn ? '<span class="chip g">gesehen</span>' : i === v.ci ? '<span class="chip a">aktuell</span>' : ''}</span>
+        <span class="meta">${esc(s.t)}</span><span class="meta"${c === 'y' ? ' style="color:var(--sun)"' : ''}>${esc(txt)}</span></div></button>
+        <button class="ck${dn ? ' on' : ''}" data-check="${i}" aria-pressed="${dn}" aria-label="Staffel ${i + 1} ${dn ? 'wieder als offen markieren' : 'komplett abhaken'}"${!dn && s.aired < 1 ? ' disabled' : ''}>✓</button></div>${pfChips(v, i)}</div>`; }).join('')}
       ${loadingSeasons ? '<div class="meta" style="padding:8px 6px">Weitere Staffeln werden gesucht …</div>' : ''}</div>
     <div class="lab">Zuletzt gesehene Folge${v.ss.length > 1 ? ' in Staffel ' + (v.ci + 1) : ''}</div>
     <div class="step"><button data-st="-1" aria-label="Eine Folge weniger">−</button><input id="ep" type="number" inputmode="numeric" min="0" max="${max}" value="${f.ep || 0}"><button data-st="1" aria-label="Eine Folge mehr">+</button>${v.cur.aired > (f.ep || 0) ? `<button class="btn" data-st="all" style="flex:none;width:auto;font-size:14px">Alle (${v.cur.aired})</button>` : ''}</div>
@@ -543,6 +636,7 @@ function openEdit(key){
   dlg.onclick = e => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.st) set(b.dataset.st === 'all' ? v.cur.aired : (f.ep || 0) + +b.dataset.st);
+    else if (b.dataset.check) { const before = snap(f), msg = checkSeason(f, +b.dataset.check); if (msg) { save(); render(); openEdit(key); toast(msg, () => { Object.assign(f, before); save(); render(); if (dlg.open) openEdit(key); }); } }
     else if (b.dataset.season) { const id = +b.dataset.season; if (id !== f.cur) { f.cur = id; f.ep = 0; save(); render(); openEdit(key); } }
     else if (b.dataset.ls) { if (b.dataset.ls === 'done') markDone(f); else { f.list = b.dataset.ls; if (f.list === 'drop') f.doneAt = Date.now(); } save(); render(); openEdit(key); }
     else if (b.hasAttribute('data-del')) {

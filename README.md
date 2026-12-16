@@ -9,6 +9,8 @@ Funktioniert im Browser – keine Installation einer .apk nötig.
 - Jede Serie wird mit allen Staffeln zusammengefasst – du siehst, in welcher Staffel du bist und welche geplant sind
 - **+1** markiert die nächste Folge als gesehen (springt am Staffelende automatisch in die nächste Staffel)
 - Dashboard: neue Folgen, laufende Serien, wartet auf neue Staffel, alles gesehen
+- Ganze Staffeln mit einem Haken als gesehen markieren
 - Reiter **Termine** zeigt die kommenden Folgen
+- Reiter **Streaming** zeigt, auf welcher Plattform deine aktuellen und kommenden Staffeln laufen (bei angekündigten Staffeln voraussichtlich)
 - Aktualisiert sich automatisch; Benachrichtigungen in den Einstellungen
 - Deine Liste wird nur auf dem Handy gespeichert – Sicherung unter Einstellungen

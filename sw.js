@@ -1,5 +1,5 @@
 // Service Worker: Offline-Start, Bild-Cache und Hintergrund-Prüfung auf neue Folgen
-const SHELL = 'at-shell-v2', IMGS = 'at-img-v1';
+const SHELL = 'at-shell-v3', IMGS = 'at-img-v1';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => { e.waitUntil(caches.open(SHELL).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
